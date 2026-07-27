@@ -756,6 +756,144 @@ main { padding: 0 32px 120px; }
   text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-4); font-size: 10.5px;
 }
 .ll-item { display: inline-flex; align-items: center; gap: 7px; }
+
+/* ════════════════════════════════════════════════════════════════════
+   CLICKABLE CARDS — affordance + focus (added feature)
+   Every person card is now an interactive container that opens details.
+   ════════════════════════════════════════════════════════════════ */
+.person, .pcard, .lead-card { cursor: pointer; position: relative; }
+[data-person]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 12px;
+}
+/* subtle "open" affordance appearing on hover / focus */
+.person::after {
+  content: "↗";
+  position: absolute; top: 7px; right: 11px;
+  font-size: 12px; line-height: 1; color: var(--ink-4);
+  opacity: 0; transform: translateY(2px);
+  transition: opacity 160ms ease, transform 160ms ease;
+  pointer-events: none;
+}
+.person:hover::after, .person:focus-visible::after { opacity: 0.85; transform: none; }
+.person--out::after { color: #9E2B3D; }
+
+.card-hint {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 18px;
+  font-size: 12.5px; color: var(--ink-3);
+}
+.card-hint svg { color: var(--ink-4); flex-shrink: 0; }
+
+/* ════════════════════════════════════════════════════════════════════
+   EMPLOYEE DETAIL MODAL (added feature)
+   ════════════════════════════════════════════════════════════════ */
+.emp-overlay {
+  position: fixed; inset: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: center;
+  padding: 24px;
+  background: rgba(10,10,10,0.42);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  opacity: 0; visibility: hidden;
+  transition: opacity 200ms ease, visibility 200ms ease;
+}
+.emp-overlay.is-open { opacity: 1; visibility: visible; }
+
+.emp-card {
+  position: relative;
+  width: 100%; max-width: 540px;
+  max-height: calc(100vh - 48px);
+  overflow-y: auto;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  box-shadow: 0 32px 80px -24px rgba(10,10,10,0.45), var(--shadow-md);
+  transform: translateY(12px) scale(0.985);
+  transition: transform 220ms cubic-bezier(0.2,0.7,0.2,1);
+}
+.emp-overlay.is-open .emp-card { transform: none; }
+.emp-card::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+  background: var(--lead-ring);
+  border-radius: var(--r-lg) var(--r-lg) 0 0;
+}
+.emp-card.emp-card--out::before { background: #C8556A; }
+
+.emp-close {
+  position: absolute; top: 15px; right: 15px; z-index: 3;
+  width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--line); border-radius: 999px; background: var(--bg);
+  color: var(--ink-3);
+  transition: background 160ms ease, color 160ms ease, border-color 160ms ease;
+}
+.emp-close:hover { background: var(--bg-band); color: var(--ink); border-color: #D4D4D2; }
+
+.emp-head {
+  display: flex; align-items: center; gap: 18px;
+  padding: 30px 28px 22px;
+  border-bottom: 1px solid var(--line-2);
+}
+.emp-head .avatar { width: 76px; height: 76px; }
+.emp-head__body { min-width: 0; }
+.emp-head__name {
+  font-size: 21px; font-weight: 600; letter-spacing: -0.02em; margin: 0;
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+}
+.emp-head__role { margin-top: 5px; font-size: 14px; color: var(--ink-2); }
+.emp-head__chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.emp-head__chips:empty { display: none; }
+
+.emp-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1px;
+  background: var(--line-2);
+  border-bottom: 1px solid var(--line-2);
+}
+.emp-cell { background: var(--bg); padding: 15px 20px; }
+.emp-cell--full { grid-column: 1 / -1; }
+.emp-cell__label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-4);
+}
+.emp-cell__value { margin-top: 6px; font-size: 14px; color: var(--ink); }
+.emp-cell__sub { margin-top: 3px; font-size: 12px; color: var(--ink-3); }
+
+.emp-about { padding: 20px 28px; }
+.emp-about__label {
+  font-family: var(--font-mono); font-size: 10px; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--ink-4); margin-bottom: 8px;
+}
+.emp-about__text { font-size: 14px; line-height: 1.62; color: var(--ink-2); margin: 0; }
+
+.emp-nav {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 14px 18px; border-top: 1px solid var(--line-2);
+  position: sticky; bottom: 0; background: var(--bg);
+}
+.emp-nav__btn {
+  display: inline-flex; align-items: center; gap: 8px; min-width: 0; flex: 0 1 auto;
+  border: 1px solid var(--line); border-radius: var(--r-md);
+  background: var(--bg-soft); color: var(--ink-2);
+  padding: 8px 12px; font-size: 12.5px; max-width: 42%;
+  transition: border-color 160ms ease, background 160ms ease, color 160ms ease;
+}
+.emp-nav__btn:hover { border-color: #D4D4D2; background: var(--bg-band); color: var(--ink); }
+.emp-nav__btn svg { flex-shrink: 0; color: var(--ink-3); }
+.emp-nav__btn span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.emp-nav__btn--next { flex-direction: row-reverse; }
+.emp-nav__counter {
+  font-family: var(--font-mono); font-size: 11px; color: var(--ink-4);
+  letter-spacing: 0.04em; flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+  .emp-grid { grid-template-columns: 1fr; }
+  .emp-cell--full { grid-column: 1; }
+  .emp-head { flex-direction: column; text-align: center; align-items: center; padding-top: 40px; }
+  .emp-head__chips { justify-content: center; }
+  .emp-nav__btn span { display: none; }
+  .emp-nav__btn { max-width: none; padding: 8px 14px; }
+}
 </style>
 </head>
 
@@ -825,6 +963,13 @@ main { padding: 0 32px 120px; }
         <span class="ll-item"><span class="lvl lvl--a" title="Senior · Team Lead · Architect">A</span> Senior · Team Lead · Architect</span>
         <span class="ll-item"><span class="lvl lvl--b" title="Middle · Consultant">B</span> Middle · Consultant</span>
         <span class="ll-item"><span class="lvl lvl--c" title="Junior · Entry level">C</span> Junior · Entry level</span>
+      </div>
+
+      <div class="card-hint">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M8 4v6"/>
+        </svg>
+        Нажмите на карточку сотрудника, чтобы открыть детальную информацию. Между сотрудниками можно листать стрелками ← →.
       </div>
     </section>
 
@@ -1325,9 +1470,48 @@ main { padding: 0 32px 120px; }
 <footer class="site-footer">
   <div class="site-footer__inner">
     <div>Internal · Department Portal · Confidential</div>
-    <div>v 1.0 · Updated 2026</div>
+    <div>v 1.1 · Updated 2026</div>
   </div>
 </footer>
+
+<!-- ════════════════════════════════════════════════════════════════════
+     EMPLOYEE DETAIL MODAL (added feature)
+     ════════════════════════════════════════════════════════════════ -->
+<div class="emp-overlay" id="emp-overlay" aria-hidden="true">
+  <div class="emp-card" id="emp-card" role="dialog" aria-modal="true" aria-labelledby="emp-name" tabindex="-1">
+    <button class="emp-close" id="emp-close" type="button" aria-label="Закрыть карточку">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+    </button>
+
+    <div class="emp-head">
+      <div class="avatar" id="emp-avatar"></div>
+      <div class="emp-head__body">
+        <h3 class="emp-head__name" id="emp-name"></h3>
+        <div class="emp-head__role" id="emp-role"></div>
+        <div class="emp-head__chips" id="emp-chips"></div>
+      </div>
+    </div>
+
+    <div class="emp-grid" id="emp-grid"></div>
+
+    <div class="emp-about" id="emp-about" style="display:none">
+      <div class="emp-about__label">О сотруднике</div>
+      <p class="emp-about__text" id="emp-about-text"></p>
+    </div>
+
+    <div class="emp-nav">
+      <button class="emp-nav__btn emp-nav__btn--prev" id="emp-prev" type="button" aria-label="Предыдущий сотрудник">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+        <span id="emp-prev-name"></span>
+      </button>
+      <span class="emp-nav__counter" id="emp-counter"></span>
+      <button class="emp-nav__btn emp-nav__btn--next" id="emp-next" type="button" aria-label="Следующий сотрудник">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+        <span id="emp-next-name"></span>
+      </button>
+    </div>
+  </div>
+</div>
 
 <script>
 /* ════════════════════════════════════════════════════════════════════
@@ -1478,7 +1662,322 @@ main { padding: 0 32px 120px; }
     cars.forEach(function (car) { car.classList.toggle('is-expanded', b.dataset.mode === 'expanded'); });
   });
 })();
+
+/* ════════════════════════════════════════════════════════════════════
+   EMPLOYEE DETAIL CARDS — click a person → open a detail modal,
+   navigate between people with buttons / arrow keys (added feature)
+   ════════════════════════════════════════════════════════════════ */
+(function () {
+  var persons = Array.from(document.querySelectorAll('[data-person]'));
+  if (!persons.length) return;
+
+  var overlay = document.getElementById('emp-overlay');
+  var cardEl  = document.getElementById('emp-card');
+  var closeBtn = document.getElementById('emp-close');
+  var prevBtn = document.getElementById('emp-prev');
+  var nextBtn = document.getElementById('emp-next');
+
+  var elAvatar = document.getElementById('emp-avatar');
+  var elName   = document.getElementById('emp-name');
+  var elRole   = document.getElementById('emp-role');
+  var elChips  = document.getElementById('emp-chips');
+  var elGrid   = document.getElementById('emp-grid');
+  var elAbout  = document.getElementById('emp-about');
+  var elAboutT = document.getElementById('emp-about-text');
+  var elPrevN  = document.getElementById('emp-prev-name');
+  var elNextN  = document.getElementById('emp-next-name');
+  var elCount  = document.getElementById('emp-counter');
+
+  var current = null;      // currently displayed person element
+  var lastFocus = null;    // element to restore focus to on close
+
+  /* ---- SAP module glossary (acronym → full meaning) ---- */
+  var MODULES = {
+    'MM':  'Materials Management · Управление материалами',
+    'SD':  'Sales & Distribution · Продажи и дистрибуция',
+    'FI':  'Financial Accounting · Финансовый учёт',
+    'CO':  'Controlling · Контроллинг',
+    'PP':  'Production Planning · Планирование производства',
+    'PM':  'Plant Maintenance · Техобслуживание и ремонты',
+    'EWM': 'Extended Warehouse Management · Расш. управление складом',
+    'SAC': 'SAP Analytics Cloud · Бюджетирование'
+  };
+
+  var LEVELS = {
+    'A': 'A — Senior · Team Lead · Architect',
+    'B': 'B — Middle · Consultant',
+    'C': 'C — Junior · Entry level'
+  };
+
+  /* ---- Per-person enrichment (data not present in the DOM) ----
+     Keyed by the avatar file name, e.g. avatars/fayzullaev.jpg → "fayzullaev" */
+  var DETAILS = {
+    abdusamadov:    { about: 'Руководит отделом трансформации SAP: определяет стратегию внедрения, координирует все функциональные команды и направления, отвечает за сроки и результаты программы.' },
+    fayzullaev:     { about: 'Ведущий проектный менеджер PMO. Управляет портфелем проектов внедрения, планированием ресурсов и координацией команд.' },
+    rashidov:       { about: 'Проектный менеджер PMO. Ведёт проекты внедрения, контролирует сроки, бюджет и коммуникацию со стейкхолдерами.' },
+    ortikboev:      { about: 'Проектный менеджер PMO. Сопровождает проекты внедрения и отвечает за операционное управление задачами.' },
+    abdubakiyev:    { about: 'Стажёр PMO. Помогает в администрировании проектов, ведении документации и отчётности.' },
+    cherkashina:    { about: 'Методолог по НСБУ (национальные стандарты бухгалтерского учёта). Отвечает за соответствие процессов SAP требованиям локального учёта.' },
+    ismoilov:       { about: 'Методолог по МСФО (международные стандарты финансовой отчётности). Обеспечивает корректность отчётности в SAP по международным стандартам.' },
+    kenzhebek:      { about: 'Тимлид направления MM/SD. Руководит консультантами по управлению материалами и продажам, отвечает за архитектуру логистических процессов.' },
+    khasanov:       { about: 'Консультант SAP MM (Materials Management). Настраивает процессы закупок, запасов и управления материалами.' },
+    mirzarakhmanov: { about: 'Консультант SAP MM. Отвечает за настройку закупочных и складских процессов в модуле управления материалами.' },
+    khalmatov:      { about: 'Консультант SAP SD (Sales & Distribution). Настраивает процессы продаж, ценообразования и отгрузок.' },
+    shamsutdinov:   { about: 'Консультант SAP SD/MM. Работает на стыке модулей продаж и управления материалами.' },
+    aytzhanov:      { about: 'Тимлид направления PP/PM. Руководит консультантами по планированию производства и техническому обслуживанию.' },
+    tursynbaev:     { about: 'Консультант SAP PP (Production Planning). Настраивает процессы планирования и учёта производства.' },
+    murodova:       { about: 'Консультант SAP PP. Отвечает за настройку производственных заказов и планирование мощностей.' },
+    zayniddinov:    { about: 'Консультант SAP PM (Plant Maintenance). Настраивает процессы технического обслуживания и ремонта оборудования.' },
+    rakhimzhanov:   { about: 'Консультант SAP PM. Сопровождает процессы техобслуживания и ремонтов в системе.' },
+    suleimenov:     { about: 'Тимлид направления FI/CO. Руководит консультантами по финансовому учёту и контроллингу.' },
+    sharopov:       { about: 'Консультант SAP FI (Financial Accounting). Настраивает финансовый учёт: главную книгу, расчёты с контрагентами, основные средства.' },
+    azizov:         { about: 'Консультант SAP FI. Отвечает за настройку модулей финансового учёта и закрытие периодов.' },
+    shonazarov:     { about: 'Консультант SAP CO (Controlling). Настраивает учёт затрат, центры затрат и калькуляцию.' },
+    dusmuratov:     { about: 'Консультант SAP CO. Отвечает за управленческий учёт, контроллинг и калькуляцию себестоимости.' },
+    nuriev:         { about: 'Тимлид направления EWM (Extended Warehouse Management). Руководит внедрением расширенного управления складом. Привлечён как внешний подрядчик.' },
+    sagdiev:        { about: 'Консультант SAP EWM. Настраивает процессы расширенного управления складом.' },
+    djo:            { about: 'Консультант SAP EWM. Настраивает складские процессы. Привлечён как внешний подрядчик.' },
+    kuashinbayeva:  { about: 'Тимлид направления бюджетирования на базе SAP Analytics Cloud (SAC). Внешний консультант от компании BENKAM.' },
+    kurbanaliev:    { about: 'Архитектор SAC (SAP Analytics Cloud). Проектирует модели бюджетирования и аналитические решения.' },
+    anvarov:        { about: 'Разработчик ABAP. Создаёт кастомные SAP-решения и доработки на языке ABAP.' },
+    sapayev:        { about: 'Разработчик: ABAP, интеграции (Integration Suite PI/PO) и Fiori. Отвечает за бэкенд-доработки, интеграционные сценарии и Fiori-приложения.' },
+    ismatov:        { about: 'Разработчик SSAM (SAP Service & Asset Manager). Создаёт мобильные приложения для обслуживания активов на платформе Java/Mobile.' },
+    rizaev:         { about: 'Qlik PMO. Координирует BI-разработку на платформе Qlik Sense и фронтенд SAP Fiori.' },
+    rakhmutullaev:  { about: 'Backend-разработчик команды Qlik. Отвечает за серверную часть BI-отчётности и интеграцию данных.' },
+    zhuraev:        { about: 'Frontend-разработчик команды Qlik. Разрабатывает интерфейсы отчётности и дашбордов SAP Fiori.' }
+  };
+
+  /* ---- helpers ---- */
+  function idOf(el) {
+    var img = el.querySelector('.avatar img');
+    if (!img) return null;
+    var m = (img.getAttribute('src') || '').match(/([^\/\\]+)\.[a-z0-9]+$/i);
+    return m ? m[1].toLowerCase() : null;
+  }
+  // text content of an element with certain child selectors stripped out
+  function textWithout(el, selector) {
+    if (!el) return '';
+    var clone = el.cloneNode(true);
+    if (selector) clone.querySelectorAll(selector).forEach(function (n) { n.remove(); });
+    return clone.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function nameOf(el) {
+    return textWithout(el.querySelector('[data-name]'), '.lvl');
+  }
+  function roleOf(el) {
+    return textWithout(el.querySelector('[data-role]'), '.chip, .lvl') || '—';
+  }
+  function levelOf(el) {
+    var n = el.querySelector('[data-name]');
+    return n ? (n.getAttribute('data-level') || '') : '';
+  }
+  function sectionOf(el) {
+    var s = el.closest('[data-section]');
+    return s ? (s.getAttribute('data-section') || '') : '';
+  }
+  function teamOf(el) {
+    var sg = el.closest('[data-subgroup]');
+    if (sg) {
+      var t = sg.querySelector('[data-name]');
+      if (t) return t.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return sectionOf(el); // PMO / Methodology / Leadership fall back to the section
+  }
+  function moduleOf(el) {
+    var fg = el.closest('.func-group');
+    if (fg) {
+      var lbl = fg.querySelector('.func-group__label');
+      if (lbl) return lbl.textContent.trim();
+    }
+    var pt = el.querySelector('.pcard__team'); // dev carousel cards
+    if (pt) return pt.textContent.trim();
+    return '';
+  }
+  function companyOf(el) {
+    var c = el.querySelector('.chip--company');
+    return c ? c.textContent.trim() : '';
+  }
+  function isOut(el) { return el.dataset.emp === 'out' || !!el.querySelector('.chip--out'); }
+  function isLeadRole(el) { return !!el.querySelector('.chip--lead'); }
+
+  function employmentOf(el) {
+    var emp = el.dataset.emp;
+    if (emp === 'lead') return 'Руководитель отдела';
+    if (emp === 'out') {
+      var co = companyOf(el);
+      return co ? ('Outsource · ' + co) : 'Outsource — внешний подрядчик';
+    }
+    return 'Штатный сотрудник';
+  }
+
+  // list of persons that are currently visible (respects the search filter)
+  function visibleList() {
+    return persons.filter(function (p) { return p.style.display !== 'none'; });
+  }
+
+  function cell(label, value, sub, full) {
+    var c = document.createElement('div');
+    c.className = 'emp-cell' + (full ? ' emp-cell--full' : '');
+    var l = document.createElement('div'); l.className = 'emp-cell__label'; l.textContent = label;
+    var v = document.createElement('div'); v.className = 'emp-cell__value'; v.textContent = value;
+    c.appendChild(l); c.appendChild(v);
+    if (sub) { var s = document.createElement('div'); s.className = 'emp-cell__sub'; s.textContent = sub; c.appendChild(s); }
+    return c;
+  }
+
+  function render(el) {
+    current = el;
+
+    // avatar (reuse existing image + keep lead ring styling)
+    var srcAvatar = el.querySelector('.avatar');
+    elAvatar.className = 'avatar' + (srcAvatar && srcAvatar.classList.contains('avatar--lead') ? ' avatar--lead' : '');
+    elAvatar.innerHTML = srcAvatar ? srcAvatar.innerHTML : '';
+
+    // name + level badge
+    elName.textContent = nameOf(el);
+    var lvl = levelOf(el);
+    if (lvl) {
+      var badge = document.createElement('span');
+      badge.className = 'lvl lvl--' + lvl.toLowerCase();
+      badge.textContent = lvl;
+      elName.appendChild(badge);
+    }
+
+    // role
+    elRole.textContent = roleOf(el);
+
+    // chips (clone existing Lead / Outsource / Company chips)
+    elChips.innerHTML = '';
+    var roleSrc = el.querySelector('[data-role]');
+    if (roleSrc) {
+      roleSrc.querySelectorAll('.chip').forEach(function (ch) {
+        elChips.appendChild(ch.cloneNode(true));
+      });
+    }
+
+    // out styling on card accent bar
+    cardEl.classList.toggle('emp-card--out', isOut(el));
+
+    // detail grid
+    var cells = [];
+    cells.push(cell('Направление', sectionOf(el) || '—'));
+    cells.push(cell('Команда', teamOf(el) || '—'));
+
+    var mod = moduleOf(el);
+    if (mod) {
+      var full = MODULES[mod.toUpperCase()] || '';
+      cells.push(cell('Модуль / специализация', mod, full));
+    }
+
+    var lv = levelOf(el);
+    cells.push(cell('Уровень', lv ? LEVELS[lv] : 'Руководство'));
+
+    cells.push(cell('Тип занятости', employmentOf(el)));
+
+    if (isLeadRole(el)) cells.push(cell('Роль в команде', 'Тимлид / Lead'));
+
+    var co = companyOf(el);
+    if (co) cells.push(cell('Компания-подрядчик', co));
+
+    // make the grid tidy: if odd number of cells, last one spans full width
+    if (cells.length % 2 === 1) cells[cells.length - 1].classList.add('emp-cell--full');
+
+    elGrid.innerHTML = '';
+    cells.forEach(function (c) { elGrid.appendChild(c); });
+
+    // about
+    var id = idOf(el);
+    var about = id && DETAILS[id] ? DETAILS[id].about : '';
+    if (about) { elAbout.style.display = ''; elAboutT.textContent = about; }
+    else { elAbout.style.display = 'none'; elAboutT.textContent = ''; }
+
+    // navigation footer (cyclic within visible list)
+    var list = visibleList();
+    var idx = list.indexOf(el);
+    if (idx === -1) { list = persons; idx = persons.indexOf(el); }
+    var prev = list[(idx - 1 + list.length) % list.length];
+    var next = list[(idx + 1) % list.length];
+    elPrevN.textContent = list.length > 1 ? nameOf(prev) : '';
+    elNextN.textContent = list.length > 1 ? nameOf(next) : '';
+    elCount.textContent = (idx + 1) + ' / ' + list.length;
+    prevBtn.disabled = nextBtn.disabled = (list.length <= 1);
+
+    cardEl.scrollTop = 0;
+  }
+
+  function step(dir) {
+    if (!current) return;
+    var list = visibleList();
+    var idx = list.indexOf(current);
+    if (idx === -1) { list = persons; idx = persons.indexOf(current); }
+    if (list.length <= 1) return;
+    var nextEl = list[(idx + dir + list.length) % list.length];
+    render(nextEl);
+  }
+
+  function open(el) {
+    lastFocus = document.activeElement;
+    render(el);
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    // focus the dialog for keyboard users
+    setTimeout(function () { cardEl.focus(); }, 0);
+  }
+
+  function close() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    current = null;
+    if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+  }
+
+  /* ---- wire up person cards as interactive containers ---- */
+  persons.forEach(function (el) {
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    var nm = nameOf(el);
+    if (nm) el.setAttribute('aria-label', nm + ' — открыть детальную карточку');
+
+    el.addEventListener('click', function () { open(el); });
+    el.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+        e.preventDefault();
+        open(el);
+      }
+    });
+  });
+
+  /* ---- modal controls ---- */
+  closeBtn.addEventListener('click', close);
+  prevBtn.addEventListener('click', function () { step(-1); });
+  nextBtn.addEventListener('click', function () { step(1); });
+
+  // click on the dark backdrop closes (but not clicks inside the card)
+  overlay.addEventListener('click', function (e) {
+    if (e.target === overlay) close();
+  });
+
+  // keyboard: Esc closes, arrows navigate, Tab is trapped inside the dialog
+  document.addEventListener('keydown', function (e) {
+    if (!overlay.classList.contains('is-open')) return;
+    if (e.key === 'Escape') { e.preventDefault(); close(); return; }
+    if (e.key === 'ArrowLeft')  { e.preventDefault(); step(-1); return; }
+    if (e.key === 'ArrowRight') { e.preventDefault(); step(1);  return; }
+    if (e.key === 'Tab') {
+      var focusables = [closeBtn, prevBtn, nextBtn].filter(function (b) { return !b.disabled; });
+      if (!focusables.length) return;
+      var first = focusables[0], last = focusables[focusables.length - 1];
+      var active = document.activeElement;
+      if (e.shiftKey && (active === first || active === cardEl)) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && active === last) { e.preventDefault(); first.focus(); }
+    }
+  });
+})();
 </script>
 
 </body>
 </html>
+
+
