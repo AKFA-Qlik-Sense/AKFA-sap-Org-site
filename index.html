@@ -787,6 +787,24 @@ main { padding: 0 32px 120px; }
 .card-hint svg { color: var(--ink-4); flex-shrink: 0; }
 
 /* ════════════════════════════════════════════════════════════════════
+   VACANT POSITION — empty placeholder card (not clickable, not counted)
+   ════════════════════════════════════════════════════════════════ */
+.person--vacant {
+  cursor: default;
+  background: var(--bg-soft);
+  border: 1px dashed #D4D4D2;
+}
+.person--vacant:hover { border-color: #C4C4C2; box-shadow: none; transform: none; }
+.person--vacant::after { display: none; }
+.person--vacant .person__name { color: var(--ink-3); }
+.person--vacant .person__role { color: var(--ink-4); }
+.avatar--vacant {
+  font-size: 18px; font-weight: 400;
+  background: var(--bg);
+  border: 1px dashed #D4D4D2;
+}
+
+/* ════════════════════════════════════════════════════════════════════
    EMPLOYEE DETAIL MODAL (added feature)
    ════════════════════════════════════════════════════════════════ */
 .emp-overlay {
@@ -941,7 +959,7 @@ main { padding: 0 32px 120px; }
 
       <div class="stats">
         <div class="stat">
-          <div class="stat__num" id="stat-staff">29</div>
+          <div class="stat__num" id="stat-staff">28</div>
           <div class="stat__label">Штатных сотрудников</div>
         </div>
         <div class="stat stat--out">
@@ -1009,7 +1027,7 @@ main { padding: 0 32px 120px; }
           <h2 class="section__title">PMO Office</h2>
         </div>
         <div class="section__meta">
-          <span>4 штатных</span><span>1 команда</span>
+          <span>3 штатных</span><span>1 вакансия</span><span>1 команда</span>
         </div>
       </div>
       <p class="section__desc">Project Management Office. Управление портфелем проектов и методология PMO.</p>
@@ -1022,11 +1040,11 @@ main { padding: 0 32px 120px; }
                <div class="person__role" data-role>Project Manager <span class="chip chip--lead">Lead</span></div>
             </div>
           </div>
-          <div class="person" data-person data-emp="staff">
-            <div class="avatar"><img src="avatars/rashidov.jpg" alt="Рашидов Е." loading="lazy"></div>
+          <div class="person person--vacant" data-vacant aria-label="Вакантная позиция">
+            <div class="avatar avatar--placeholder avatar--vacant" aria-hidden="true">+</div>
             <div class="person__body">
-              <div class="person__name" data-name data-level="A">Рашидов Е.<span class="lvl lvl--a" title="Senior · Team Lead · Architect">A</span></div>
-              <div class="person__role" data-role>Project Manager</div>
+              <div class="person__name">Вакантно</div>
+              <div class="person__role">Project Manager</div>
             </div>
           </div>
           <div class="person" data-person data-emp="staff">
@@ -1230,9 +1248,9 @@ main { padding: 0 32px 120px; }
           <div class="func-group">
             <div class="func-group__label">FI</div>
           <div class="person" data-person data-emp="staff">
-            <div class="avatar"><img src="avatars/sharopov.jpg" alt="Шаропов И." loading="lazy"></div>
+            <div class="avatar"><img src="avatars/rashidov.jpg" alt="Рашидов Е." loading="lazy"></div>
             <div class="person__body">
-              <div class="person__name" data-name data-level="B">Шаропов И.<span class="lvl lvl--b" title="Middle · Consultant">B</span></div>
+              <div class="person__name" data-name data-level="A">Рашидов Е.<span class="lvl lvl--a" title="Senior · Team Lead · Architect">A</span></div>
               <div class="person__role" data-role>FI Consultant</div>
             </div>
           </div>
@@ -1254,9 +1272,9 @@ main { padding: 0 32px 120px; }
             </div>
           </div>
           <div class="person" data-person data-emp="staff">
-            <div class="avatar"><img src="avatars/dusmuratov.jpg" alt="Дусмуратов Ж." loading="lazy"></div>
+            <div class="avatar"><img src="avatars/sharopov.jpg" alt="Шаропов И." loading="lazy"></div>
             <div class="person__body">
-              <div class="person__name" data-name data-level="B">Дусмуратов Ж.<span class="lvl lvl--b" title="Middle · Consultant">B</span></div>
+              <div class="person__name" data-name data-level="B">Шаропов И.<span class="lvl lvl--b" title="Middle · Consultant">B</span></div>
               <div class="person__role" data-role>CO Consultant</div>
             </div>
           </div>
@@ -1399,9 +1417,9 @@ main { padding: 0 32px 120px; }
         </div>
         <div class="people">
           <div class="person" data-person data-emp="staff">
-            <div class="avatar"><img src="avatars/ismatov.jpg" alt="Исматов С." loading="lazy"></div>
+            <div class="avatar"><img src="avatars/akhmedov.jpg" alt="Ахмедов Ш." loading="lazy" onerror="this.style.opacity=0"></div>
             <div class="person__body">
-              <div class="person__name" data-name data-level="C">Исматов С.<span class="lvl lvl--c" title="Junior · Entry level">C</span></div>
+              <div class="person__name" data-name data-level="C">Ахмедов Ш.<span class="lvl lvl--c" title="Junior · Entry level">C</span></div>
               <div class="person__role" data-role>SSAM Developer</div>
             </div>
           </div>
@@ -1523,6 +1541,7 @@ main { padding: 0 32px 120px; }
   const subs     = Array.from(document.querySelectorAll('[data-subgroup]'));
   const sections = Array.from(document.querySelectorAll('[data-section]'));
   const noRes    = document.getElementById('no-results');
+  const vacants  = Array.from(document.querySelectorAll('[data-vacant]'));
   const staffStat = document.getElementById('stat-staff');
   const outStat   = document.getElementById('stat-out');
   const staffPersons = persons.filter(p => p.dataset.emp === 'staff');
@@ -1554,11 +1573,14 @@ main { padding: 0 32px 120px; }
     if (!q) {
       persons.forEach(p => { p.classList.remove('is-dimmed'); p.style.display = ''; });
       subs.forEach(s => s.classList.remove('subgroup--hidden'));
+      vacants.forEach(v => { v.style.display = ''; });
       sections.forEach(s => s.classList.remove('section--hidden'));
       noRes.style.display = 'none';
       setCounts(totalStaff, pureOutPersons.length, extPersons.length);
       return;
     }
+
+    vacants.forEach(v => { v.style.display = 'none'; });
 
     // Match individual persons
     persons.forEach(p => {
@@ -1714,7 +1736,6 @@ main { padding: 0 32px 120px; }
   var DETAILS = {
     abdusamadov:    { about: 'Руководит отделом трансформации SAP: определяет стратегию внедрения, координирует все функциональные команды и направления, отвечает за сроки и результаты программы.' },
     fayzullaev:     { about: 'Ведущий проектный менеджер PMO. Управляет портфелем проектов внедрения, планированием ресурсов и координацией команд.' },
-    rashidov:       { about: 'Проектный менеджер PMO. Ведёт проекты внедрения, контролирует сроки, бюджет и коммуникацию со стейкхолдерами.' },
     ortikboev:      { about: 'Проектный менеджер PMO. Сопровождает проекты внедрения и отвечает за операционное управление задачами.' },
     abdubakiyev:    { about: 'Стажёр PMO. Помогает в администрировании проектов, ведении документации и отчётности.' },
     cherkashina:    { about: 'Методолог по НСБУ (национальные стандарты бухгалтерского учёта). Отвечает за соответствие процессов SAP требованиям локального учёта.' },
@@ -1730,10 +1751,10 @@ main { padding: 0 32px 120px; }
     zayniddinov:    { about: 'Консультант SAP PM (Plant Maintenance). Настраивает процессы технического обслуживания и ремонта оборудования.' },
     rakhimzhanov:   { about: 'Консультант SAP PM. Сопровождает процессы техобслуживания и ремонтов в системе.' },
     suleimenov:     { about: 'Тимлид направления FI/CO. Руководит консультантами по финансовому учёту и контроллингу.' },
-    sharopov:       { about: 'Консультант SAP FI (Financial Accounting). Настраивает финансовый учёт: главную книгу, расчёты с контрагентами, основные средства.' },
+    rashidov:       { about: 'Консультант SAP FI (Financial Accounting). Настраивает финансовый учёт: главную книгу, расчёты с контрагентами, основные средства.' },
     azizov:         { about: 'Консультант SAP FI. Отвечает за настройку модулей финансового учёта и закрытие периодов.' },
     shonazarov:     { about: 'Консультант SAP CO (Controlling). Настраивает учёт затрат, центры затрат и калькуляцию.' },
-    dusmuratov:     { about: 'Консультант SAP CO. Отвечает за управленческий учёт, контроллинг и калькуляцию себестоимости.' },
+    sharopov:       { about: 'Консультант SAP CO. Отвечает за управленческий учёт, контроллинг и калькуляцию себестоимости.' },
     nuriev:         { about: 'Тимлид направления EWM (Extended Warehouse Management). Руководит внедрением расширенного управления складом. Привлечён как внешний подрядчик.' },
     sagdiev:        { about: 'Консультант SAP EWM. Настраивает процессы расширенного управления складом.' },
     djo:            { about: 'Консультант SAP EWM. Настраивает складские процессы. Привлечён как внешний подрядчик.' },
@@ -1741,7 +1762,7 @@ main { padding: 0 32px 120px; }
     kurbanaliev:    { about: 'Архитектор SAC (SAP Analytics Cloud). Проектирует модели бюджетирования и аналитические решения.' },
     anvarov:        { about: 'Разработчик ABAP. Создаёт кастомные SAP-решения и доработки на языке ABAP.' },
     sapayev:        { about: 'Разработчик: ABAP, интеграции (Integration Suite PI/PO) и Fiori. Отвечает за бэкенд-доработки, интеграционные сценарии и Fiori-приложения.' },
-    ismatov:        { about: 'Разработчик SSAM (SAP Service & Asset Manager). Создаёт мобильные приложения для обслуживания активов на платформе Java/Mobile.' },
+    akhmedov:       { about: 'Разработчик SSAM (SAP Service & Asset Manager). Создаёт мобильные приложения для обслуживания активов на платформе Java/Mobile.' },
     rizaev:         { about: 'Qlik PMO. Координирует BI-разработку на платформе Qlik Sense и фронтенд SAP Fiori.' },
     rakhmutullaev:  { about: 'Backend-разработчик команды Qlik. Отвечает за серверную часть BI-отчётности и интеграцию данных.' },
     zhuraev:        { about: 'Frontend-разработчик команды Qlik. Разрабатывает интерфейсы отчётности и дашбордов SAP Fiori.' }
@@ -1979,5 +2000,3 @@ main { padding: 0 32px 120px; }
 
 </body>
 </html>
-
-
