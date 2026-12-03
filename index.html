@@ -959,7 +959,7 @@ main { padding: 0 32px 120px; }
 
       <div class="stats">
         <div class="stat">
-          <div class="stat__num" id="stat-staff">28</div>
+          <div class="stat__num" id="stat-staff">29</div>
           <div class="stat__label">Штатных сотрудников</div>
         </div>
         <div class="stat stat--out">
@@ -1027,7 +1027,7 @@ main { padding: 0 32px 120px; }
           <h2 class="section__title">PMO Office</h2>
         </div>
         <div class="section__meta">
-          <span>3 штатных</span><span>1 вакансия</span><span>1 команда</span>
+          <span>4 штатных</span><span>1 команда</span>
         </div>
       </div>
       <p class="section__desc">Project Management Office. Управление портфелем проектов и методология PMO.</p>
@@ -1040,11 +1040,11 @@ main { padding: 0 32px 120px; }
                <div class="person__role" data-role>Project Manager <span class="chip chip--lead">Lead</span></div>
             </div>
           </div>
-          <div class="person person--vacant" data-vacant aria-label="Вакантная позиция">
-            <div class="avatar avatar--placeholder avatar--vacant" aria-hidden="true">+</div>
+          <div class="person" data-person data-emp="staff">
+            <div class="avatar"><img src="avatars/bobojonov.jpg" alt="Бобожонов О." loading="lazy"></div>
             <div class="person__body">
-              <div class="person__name">Вакантно</div>
-              <div class="person__role">Project Manager</div>
+              <div class="person__name" data-name data-level="A">Бобожонов О.<span class="lvl lvl--a" title="Senior · Team Lead · Architect">A</span></div>
+              <div class="person__role" data-role>Project Manager</div>
             </div>
           </div>
           <div class="person" data-person data-emp="staff">
@@ -1736,6 +1736,7 @@ main { padding: 0 32px 120px; }
   var DETAILS = {
     abdusamadov:    { about: 'Руководит отделом трансформации SAP: определяет стратегию внедрения, координирует все функциональные команды и направления, отвечает за сроки и результаты программы.' },
     fayzullaev:     { about: 'Ведущий проектный менеджер PMO. Управляет портфелем проектов внедрения, планированием ресурсов и координацией команд.' },
+    bobojonov:      { about: 'Проектный менеджер PMO. Управляет проектами внедрения SAP, планированием и координацией работ команд.' },
     ortikboev:      { about: 'Проектный менеджер PMO. Сопровождает проекты внедрения и отвечает за операционное управление задачами.' },
     abdubakiyev:    { about: 'Стажёр PMO. Помогает в администрировании проектов, ведении документации и отчётности.' },
     cherkashina:    { about: 'Методолог по НСБУ (национальные стандарты бухгалтерского учёта). Отвечает за соответствие процессов SAP требованиям локального учёта.' },
